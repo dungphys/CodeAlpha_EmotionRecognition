@@ -134,9 +134,11 @@ python src/cnn.py --model both
 
 Use `--model 1d` or `--model 2d` to run only one architecture. The script writes seed metrics, summaries, confusion matrices, and learning curves to `data/extraction/`.
 
+When running above scripts, one can specify different parameters (see the scripts for more details).
+
 ## 6. Deactivate and clean up
  
-When you are done, deactivate the virtual env using:
+When done, deactivate the virtual env using:
  
 ```bash
 deactivate
