@@ -110,6 +110,30 @@ A browser tab opens. Open the `.ipynb` file you want and select the **Python (pr
 3. Others notebooks can be run after that in any order. It is recommended to run `svc.ipynb` first to have a baseline, then the CNN in `cnn.ipynb`.   
 
 
+Feature extraction can also be run without Jupyter:
+
+```bash
+python src/features_extract.py
+```
+
+It writes `data/extraction/meta_mean_std_mfcc.csv` and frame-level matrices to `data/extraction/mfcc_mat/`.
+
+The SVC baseline can also be run without Jupyter:
+
+```bash
+python src/svc.py
+```
+
+The script performs leave-one-speaker-out cross-validation with and without PCA and writes CSV results and heatmaps to `data/extraction/`.
+
+The 1D and 2D CNN models can also be run without Jupyter:
+
+```bash
+python src/cnn.py --model both
+```
+
+Use `--model 1d` or `--model 2d` to run only one architecture. The script writes seed metrics, summaries, confusion matrices, and learning curves to `data/extraction/`.
+
 ## 6. Deactivate and clean up
  
 When you are done, deactivate the virtual env using:
