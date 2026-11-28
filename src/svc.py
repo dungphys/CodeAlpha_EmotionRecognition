@@ -28,7 +28,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = DEFAULT_ROOT / "data" / "extraction" / "meta_mean_std_mfcc.csv"
-DEFAULT_OUTPUT_DIR = DEFAULT_ROOT / "data" / "extraction"
+DEFAULT_OUTPUT_DIR = DEFAULT_ROOT / "data" / "output"
 
 
 def load_data(path: Path) -> tuple[pd.DataFrame, np.ndarray, np.ndarray, dict[str, list[str]], np.ndarray]:

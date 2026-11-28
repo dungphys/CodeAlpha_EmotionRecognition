@@ -24,7 +24,7 @@ from scipy.fft import dct
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT_DIR = DEFAULT_ROOT / "data" / "extraction"
+DEFAULT_OUTPUT_DIR = DEFAULT_ROOT / "data" / "output"
 
 
 def load_emodb_metadata() -> pd.DataFrame:
