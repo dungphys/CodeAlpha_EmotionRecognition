@@ -51,6 +51,7 @@ def set_seed(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def conv_block_1d(cin: int, cout: int) -> nn.Sequential:
@@ -465,7 +466,7 @@ def main() -> None:
         print(results.round(3))
 
         first_seed = run_cnn(
-            factory, split, n_classes, args.seeds[0], epochs,
+            factory, split, n_classes, 42, epochs,
             lr, weight_decay, args.batch_size, device,
         )
         _, train_uar, val_uar, epochs_run, y_true, y_pred, _ = first_seed
