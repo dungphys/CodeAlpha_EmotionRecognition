@@ -87,7 +87,7 @@ class MFCCNet1D(nn.Module):
 
 def conv_block_2d(cin: int, cout: int) -> nn.Sequential:
     return nn.Sequential(
-        nn.Conv2d(cin, cout, kernel_size=3, padding=1),
+        nn.Conv2d(cin, cout, kernel_size=5, padding=2),
         nn.BatchNorm2d(cout),
         nn.ReLU(),
         nn.MaxPool2d(2),
@@ -200,7 +200,7 @@ def augment(x: torch.Tensor, max_t: int = 25, max_f: int = 8, noise: float = 0.0
         f = np.random.randint(0, max_f + 1)
         f0 = np.random.randint(0, max(features - f, 1))
         x[i, :, f0:f0 + f] = 0
-    return x + noise * torch.rand_like(x)
+    return x + noise * torch.randn_like(x)
 
 
 def make_loader(X: np.ndarray, y: np.ndarray, shuffle: bool, batch_size: int = 16) -> DataLoader:
