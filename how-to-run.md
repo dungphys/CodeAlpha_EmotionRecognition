@@ -136,6 +136,15 @@ Use `--model 1d` or `--model 2d` to run only one architecture. The script writes
 
 When running above scripts, one can specify different parameters (see the scripts for more details).
 
+The results reported in the README are produced using:
+
+```bash
+python src/features_extract.py
+python src/svc.py
+python3 src/cnn.py --model 1d --lr 6e-4 --weight-decay 8e-3 --epochs 40 --no-cuda
+python3 src/cnn.py --model 2d --lr 1e-4 --weight-decay 5e-3 --epochs 50 --no-cuda
+```
+
 ## 6. Deactivate and clean up
  
 When done, deactivate the virtual env using:
