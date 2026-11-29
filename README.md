@@ -32,7 +32,6 @@ The objective of this project is to build and compare machine learning and deep 
 - First, as a baseline, we extract utterance-level statistical features, namely the mean and standard deviation of MFCCs and their delta coefficients, and use them to train a classical machine learning model. 
 - Second, we feed the full frame-level MFCC sequences into deep learning models, which can learn temporal and spectral patterns directly from the data rather than relying on hand-crafted summary statistics.
 
-In both approaches, we also incorporate speaker metadata, namely age and gender, alongside the acoustic features. 
 
 By comparing the two approaches, the project aims to assess how much performance is gained from learning on the complete MFCC representation versus compact statistical features, and to identify which models recognize emotion most accurately.
 
