@@ -95,17 +95,17 @@ def conv_block_2d(cin: int, cout: int) -> nn.Sequential:
 
 
 class MFCCNet2D(nn.Module):
-    def __init__(self, n_classes: int, dropout: float = 0.5):
+    def __init__(self, n_classes: int, dropout: float = 0.3):
         super().__init__()
         self.features = nn.Sequential(
-            conv_block_2d(1, 64),
-            conv_block_2d(64, 128),
-            conv_block_2d(128, 128),
+            conv_block_2d(1, 32),
+            conv_block_2d(32, 128),
+            conv_block_2d(128, 256),
             nn.AdaptiveAvgPool2d(1),
         )
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(128, 64),
+            nn.Linear(256, 64),
             nn.Dropout(dropout),
             nn.Linear(64, n_classes),
         )
