@@ -124,7 +124,7 @@ The SVC baseline can also be run without Jupyter:
 python src/svc.py
 ```
 
-The script performs leave-one-speaker-out cross-validation with and without PCA and writes CSV results and heatmaps to `data/extraction/`.
+The script performs leave-one-speaker-out cross-validation with and without PCA and writes CSV results and heatmaps to `data/output/`.
 
 The 1D and 2D CNN models can also be run without Jupyter:
 
@@ -132,7 +132,7 @@ The 1D and 2D CNN models can also be run without Jupyter:
 python src/cnn.py --model both
 ```
 
-Use `--model 1d` or `--model 2d` to run only one architecture. The script writes seed metrics, summaries, confusion matrices, and learning curves to `data/extraction/`.
+Use `--model 1d` or `--model 2d` to run only one architecture. The script writes seed metrics, summaries, confusion matrices, and learning curves to `data/output/`.
 
 When running above scripts, one can specify different parameters (see the scripts for more details).
 
