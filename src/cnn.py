@@ -106,6 +106,7 @@ class MFCCNet2D(nn.Module):
         self.classifier = nn.Sequential(
             nn.Flatten(),
             nn.Linear(256, 64),
+            nn.ReLU(),
             nn.Dropout(dropout),
             nn.Linear(64, n_classes),
         )
