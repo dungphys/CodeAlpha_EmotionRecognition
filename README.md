@@ -18,7 +18,12 @@ Deep learning techniques for emotion recognition
     3.2 [Mel Frequency Cepstral Coefficients (MFCCs) extraction](#32-mel-frequency-cepstral-coefficients-mfccs-extraction)
 4. [Baseline: SVC](#4-baseline-svc)
 5. [Convolutional neural network (NCC)](#5-convolutional-neural-network-cnn)  
-[References](#references)
+    5.1 [Preparation](#51-preparation)  
+    5.2 [Model construction](#52-model-construction)  
+    5.3 [Results and limitation](#53-results-and-limitation)  
+
+    [References](#references)
+      
 ***
 <a id="s01"></a>
 ## <font color="orange"> 1. Objective </font>
@@ -35,7 +40,7 @@ The general workflow of this projects is as follows:
 
 ```mermaid
 graph LR
-    A(["Audio files"]) --> B["Feature extraction"] --> C["Training And Evaluation \n (SVG/CNN)"] 
+    A(["Audio files"]) --> B["Feature extraction"] --> C["Training And Evaluation \n (SVC/CNN)"] 
 ```
 
 <a id="s02"></a>
@@ -141,7 +146,7 @@ Mel Energy Heatmap
 
 
 #### **Discrete Cosine Transform (DCT)**
-The final steps is to apply the DCT to the log Mel. This is to decorrelate the log-filterbank energies, producing the cepstral coefficients.
+The final steps is to apply the DCT to the log Mel. This is to decorrelate the log-filterbank energies, producing the cepstral coefficients. Here I extract 16 mfcc.
 
 <center>
 <img src="./images/mel_power.png" alt="mel" width="400">
@@ -156,6 +161,7 @@ The full MFCCs are stored as input features for Deep Learning workflows.
 The means and stdevs of MFCCs (over frames), and of their first derivative (delta MFCCs), are also calculated as features for the baseline classical ML algorithm. 
 
 ## <font color="orange"> 4. Baseline: SVC </font>
+
 
 I used two pipelines with and without PCA (no tuning), and examine the model performance with different values of C and gamma. Two pipelines give almost the same results (so PCA does not really help). The performance of the pipeline without PCA is given below.
 
@@ -173,12 +179,13 @@ The heatmaps show a best test balanced accuracy of about 0.65 (macro F1 about 0.
 ###  <font color="green"> **5.1 Preparation** </font>
 - Pick 2 participants (1 male + 1 female) for test set
 - Pick 2 participants (1 male + 1 female) for validation set
-- Perform standard normalization of mfcc data, with mean and stdev from training set (no leakage) 
+- Perform standard normalization of mfcc data (per group)
 - Time-length fixing: force all MFCC data having the same number of time frames (T). T is set to be the number of time frames where 95% of training mfcc data is shorter than or equal to.
 - Compute class weights for training (the EmoDB dataset is mildly imbalanced)
 
 ### <font color="green"> **5.2 Model construction** </font>
-I use both one-dime and two-dim CNN constructions for the modelling. The workflows are shown below.
+
+I use both one-dim and two-dim CNN constructions for the modelling. The workflows are shown below.
 <p align="center">
 <img src="./images/mfcc_cnn_1d_workflow_general.png" alt="1d" width="350">
 <img src="./images/mfcc_cnn_2d_workflow_general.png" alt="2d" width="350">   
@@ -196,14 +203,70 @@ The number in the above diagrams:
 The 1D model slides filters along time only and mixes all MFCC coefficients at every step. The 2D CNN model treats (T, F) matrix as an image and slides filters over both time and coefficients dimensions. The latter model basically assumes that a pattern means the same thing when shifting along coefficient direction. In fact, MFCCs have their own meaning, $c_{i+1}$ is not the shifted version of $c_i$. So, as a rule of thumb, 1D CNN is expected to be better than 2D CNN, as it keeps separate weights for each coefficient, sees the whole spectral shape at every step, and pools only over time. However, this is just an expectation. Therefore I run both models. Because  mfcc data is not large, the CNN I used is simple: only 3 convolutional blocks and 1 hidden FC, with relatively small-to-moderate input andd output channel counts (128/64). The layers are paired with Dropout and Batch Normalization.
 
 
-The convolutional blocks are as follow:
+The convolutional blocks are sketched in the below diagram. Note that the relation between kernel size and padding in convolution layer is $\rm padding = (KS-1)/2$. So KS should be an odd number.
 
 <p align="center">
-<img src="./images/conv_block_internals_1d_vs_2d.png" alt="1d" width="450"> 
-
+<img src="./images/conv_block_internals_1d_vs_2d.png" alt="1d" width="450">      
 Convolutional block
 </p>
 
+The training uses AdamW optimizer to updates model's weights. The learning rate (`lr`) is updated with cosine scheduler (with a warmup). I run the training over about 40 epochs.
+
+Before training, a time and frequency masking together with a gausian noise are implemented to avoid the model from memorizing (hence, reduce overfitting). Other regularizers are `weight_decay` and `lr` specified in the AdamW optimizer.
+
+### <font color="green"> **5.3 Results and limitation** </font>
+
+The below results are for following set of parameters
+- 1D: `lr=8e-4`, `weight-decay=2e-3`, `epochs=40`
+- 2D: `lr=2e-4`, `weight-decay=1e-3`, `epochs=50`
+
+Other params are as default in the code. 
+
+#### **CNN 1D**
+
+The confusion matrix and learning curves for `seed=42` are shows below
+
+<p align="center">
+<img src="./data/output/cnn_1d_confusion_matrix_lr_0.0008_w_0.002_epochs_40.png" alt="1d" width="320">
+<img src="./data/output/cnn_1d_learning_curves_lr_0.0008_w_0.002_epochs_40.png" alt="1d" width="320">  
+</p>
+
+The summarized test metrics for 5 seeds (1-5) are show in the following table
+
+| metric            | mean  | stdev |  
+|-------------------|-------|-------| 
+| accuracy          | 0.784 | 0.028 |
+| UAR               | 0.769 | 0.030 |
+| precision (macro) | 0.800 | 0.016 |
+| f1 (macro)        | 0.771 | 0.029 |
+
+**Comment:** Over five seeds, the 1D CNN reached a test accuracy of $0.784 \pm 0.028$ and a UAR of $0.769 \pm 0.030$, with macro precision of $0.800 \pm 0.016$ and macro F1 of $0.771 \pm 0.029$. The small standard deviations show that the result is stable with respect to weight initialization and batch order. The seed-42 run shows the typical pattern: validation UAR settles around 0.78, while training UAR rises to about 0.98, which indicates a train/validation gap of about 0.2. The validation curve is noisy from epoch to epoch, consistent with a small validation set. The confusion matrix of seed 42 shows strong recognition of anger (24/29), disgust (14/15), sadness (15/16) and boredom (13/15). The main errors are neutral misclassified as boredom (8 of 19), happiness misclassified as anger (5 of 14), and a few fear, anger and boredom errors.
+
+#### **CNN 2D**
+
+<p align="center">
+<img src="./data/output/cnn_2d_confusion_matrix_lr_0.0002_w_0.001_epochs_50.png" alt="2d" width="320">
+<img src="./data/output/cnn_2d_learning_curves_lr_0.0002_w_0.001_epochs_50.png" alt="2d" width="320">  
+</p>
+
+The summarized test metrics for 5 seeds (1-5) are shown in the following table
+
+| metric            | mean  | stdev |  
+|-------------------|-------|-------| 
+| accuracy          | 0.756 | 0.036 |
+| UAR               | 0.729 | 0.036 |
+| precision (macro) | 0.749 | 0.033 |
+| f1 (macro)        | 0.728 | 0.035 |
+
+**Comment:** Over five seeds, the 2D CNN reached a test accuracy of $0.756 \pm 0.036$ and a UAR of $0.729 \pm 0.036$, with macro precision of $0.749 \pm 0.033$ and macro F1 of $0.728 \pm 0.035$. The seed-42 plot indicates a train/validation gap is around 0.16. The validation curve is noisy from epoch to epoch, consistent with a small validation set. It is noisier than 1D case. The confusion matrix of seed 42 shows strong recognition of disgust (14/15), sadness (16/16), boredom (12/15), and anger (20/29). The main errors are neutral misclassified as boredom (12/19), anger misclassified as happiness (5/29) and disgust (4/29), fear misclassified as happiness (5/15), and happiness misclassified as anger (3/14).  
+
+#### **Limitations**
+- **Small evaluation sets.** The test set has 123 samples, with only 14 to 29 per class. The small validation set also likely contributes to the noisy validation curves.
+- **Limited measure of variability.** The standard deviations reflect weight initialization and batch order on one data split. They do not show how results would change with different speakers or a different split. So the stdev estimate here is a bit oversimplified/
+- **Single-seed diagnostics.** The learning curves and confusion matrices come from seed 42, which is not one of the five evaluation seeds. The error patterns may differ between runs.
+- **Overfitting.** The train/validation gap suggests that the models learn features specific to the training data. Data processing, data augmentation, stronger regularization could be tested.
+
+In short, there is considerable room for improvement. At this stage, there is not enough evidence to conclude that either the 1D or the 2D CNN performs better on this data. Nevertheless, these first results suggest that the CNNs have an advantage over an SVC trained on summary statistics (mean and standard deviation) of the MFCCs and their differences. The SVC reached a UAR of about 0.66, compared with 0.769 1D CNN and 0.729 for the 2D CNN. One possible reason is that these statistics discard most of the temporal structure of the utterance, which the CNNs can exploit.
 
 
 <a id="s-ref"></a>
