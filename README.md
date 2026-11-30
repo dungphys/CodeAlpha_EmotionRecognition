@@ -1,7 +1,7 @@
 ---
 # Emotion Recognition From Speech
 
-Deep learning techniques for emotion recognition
+Machine Learning and Deep learning techniques for emotion recognition
 
 **Author**: Anh Dung Le  
 **Date**: November 2026  
@@ -25,6 +25,7 @@ Deep learning techniques for emotion recognition
     [References](#references)
       
 ***
+> Note: Video-format report can be found in `/video/emotion_recognition_report.mp4`
 <a id="s01"></a>
 ## <font color="orange"> 1. Objective </font>
 
